@@ -1,0 +1,9 @@
+- Replace static `user_id` in `/etc/rgu-agent/session.json` with dynamic lookup
+  of the authenticated user's identity from Phyxio `get_user_info()`. Some
+  mirrors are shared by multiple users with different IDs, so hardcoding a
+  single participant ID in `session.json` and requiring a service restart on
+  user switch does not scale. Note that the Phyxio user ID is not the same as
+  the FHIR ID (`fhirId`): biomarkers already resolve `fhirId` dynamically via
+  `fhir.patient_id_source: "phyxio"`, and session/memory identity should
+  likewise be resolved dynamically for the active Phyxio user rather than
+  hardcoded or conflated with `fhirId`.

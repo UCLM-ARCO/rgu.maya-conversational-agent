@@ -1,0 +1,85 @@
+#!/bin/bash
+
+set -e
+
+RD="\033[31m"
+GR="\033[32m"
+RT="\033[0m"
+
+# NOTE: must be the same used inside service file
+USERNAME="rgu-agent-user"
+SRV_HOME="/var/lib/rgu-agent-service"
+SRV_SHARE="/usr/share/rgu-agent-service"
+VENV_PATH="$SRV_HOME/venv"
+
+CONFIG_FILE="/etc/rgu-agent.env"
+CONFIG_DIR="/etc/rgu-agent"
+
+PS_USER=postgres
+PS_DB=maya
+PS_DB_DATA="${SRV_SHARE}/maya/data/vector-db.dump"
+
+# NOTE: MAYA v0.9.1 lock requires Python 3.13 (zeroc-ice >= 3.7.11, < 3.8)
+PY=python3.13
+
+if ! command -v ${PY} &>/dev/null; then
+    if [ -x /usr/local/bin/python3.13 ]; then
+        PY=/usr/local/bin/python3.13
+    else
+        echo "${RD}ERROR:${RT} python3.13 not found!" >&2
+        exit 1
+    fi
+fi
+
+# create the venv and install (or update) packages there
+echo "Creating/updating ${PY} virtual environment..."
+$PY -m venv "${VENV_PATH}"
+source "${VENV_PATH}/bin/activate"
+
+# install CPU-only torch first so sentence-transformers never pulls CUDA wheels from PyPI
+pip install --index-url https://download.pytorch.org/whl/cpu torch
+pip install "${SRV_SHARE}"
+pip install -r "${SRV_SHARE}/requirements.txt"
+
+# create user if it does not exist
+if ! id -u ${USERNAME} &> /dev/null; then
+    adduser ${USERNAME} --system --home "${SRV_HOME}"
+    adduser ${USERNAME} audio
+fi
+
+# prepare DB (change password, update settings)
+if [ ! -f "${PS_DB_DATA}" ]; then
+    echo "${RD}ERROR:${RT} Vector DB dump not found at ${PS_DB_DATA}" >&2
+    exit 1
+fi
+
+new_db_pass=$(pwgen -s 16 1)
+
+systemctl stop rgu-agent-service || true
+systemctl start postgresql
+echo "Restoring vector data from ${PS_DB_DATA}..."
+su - postgres -c "psql -c \"ALTER USER ${PS_USER} WITH PASSWORD '${new_db_pass}';\""
+su - postgres -c "dropdb -U ${PS_USER} --if-exists ${PS_DB}"
+su - postgres -c "createdb ${PS_DB}"
+su - postgres -c "pg_restore -U postgres -d maya < ${PS_DB_DATA}"
+
+echo "Updating DB credentials..."
+sed -i "s|^\(MAYA_DB_URI=\"postgresql://[^:]*:\)[^@]*\(@.*\)$|\1${new_db_pass}\2|" "${CONFIG_FILE}"
+
+# change configuration files permissions
+chown "${USERNAME}:root" "${CONFIG_FILE}"
+chmod 640 "${CONFIG_FILE}"
+if [ -d "${CONFIG_DIR}" ]; then
+    chown -R "${USERNAME}:root" "${CONFIG_DIR}"
+    chmod 700 "${CONFIG_DIR}"
+    find "${CONFIG_DIR}" -type f -exec chmod 600 {} +
+fi
+chown "${USERNAME}:root" "${SRV_HOME}"
+
+echo -e "\n\nInstallation finished. Please, remember to update:"
+echo -e "  - ${GR}${CONFIG_FILE}${RT} (API tokens, DB URI, and runtime settings)"
+echo -e "  - ${GR}${CONFIG_DIR}/${RT} (session.json, biomarkers.json, exercise.json, and client-rgu.json)\n\n"
+
+#DEBHELPER#
+
+exit 0

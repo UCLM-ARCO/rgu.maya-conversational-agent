@@ -301,7 +301,7 @@ memory ingestion is not part of this integration.
 
 The same tool supports `provider: "fhir"` through
 `maya/framework/integrations/biomarkers/fhir.py`. Install UCLM's supplied
-`libfhir-26.10.16-py3-none-any.whl` into the actual runner environment. The adapter
+`libfhir-26.10.29-py3-none-any.whl` into the actual runner environment. The adapter
 requires this version; the older OS-provided 25.5.14 package is not a substitute.
 Use `uv sync --locked --inexact` to preserve separately installed partner packages.
 

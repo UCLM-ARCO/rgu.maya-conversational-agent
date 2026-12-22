@@ -1,0 +1,12 @@
+maya/__init__.py            usr/share/rgu-agent-service/maya/
+maya/agents                 usr/share/rgu-agent-service/maya/
+maya/cli                    usr/share/rgu-agent-service/maya/
+maya/framework              usr/share/rgu-agent-service/maya/
+
+maya/data/vector-db.dump    usr/share/rgu-agent-service/maya/data/
+
+pyproject.toml              usr/share/rgu-agent-service/
+README.md                   usr/share/rgu-agent-service/
+requirements.txt            usr/share/rgu-agent-service/
+
+config/.asoundrc            var/lib/rgu-agent-service/

@@ -1,0 +1,17 @@
+#
+# use the following command to get a list of possible devices:
+#   aplay -l
+# use this command to test an specific device:
+#   aplay -D plughw:1,3 /usr/share/sounds/alsa/Front_Center.wav
+#
+
+pcm.!default {
+    type plug
+    slave.pcm "hw:1,3"
+}
+
+ctl.!default {
+    type hw
+    card 1
+    device 3
+}

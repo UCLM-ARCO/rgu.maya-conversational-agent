@@ -31,7 +31,7 @@ For a `token_file` credential, supply that file separately too; relative token
 paths resolve against the credential JSON's directory. Preserve HTTPS and
 certificate verification. Model, speech and database credentials remain in the
 local `.env` or the service's private environment. The exact supplied libfhir
-26.10.16 wheel, libphyxio-connect 26.10.26 and its matching ICE interface are also required; see
+26.10.29 wheel, libphyxio-connect 26.10.26 and its matching ICE interface are also required; see
 [the mirror handover](../../docs/MIRROR_HANDOVER.md).
 
 From the repository root, with an absolute `MAYA_CONFIG_DIR` pointing to the

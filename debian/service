@@ -1,0 +1,20 @@
+[Unit]
+Description=MAYA RGU Agent Service
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/usr/share/rgu-agent-service/
+Environment=MAYA_SESSION_CONFIG=/etc/rgu-agent/session.json
+Environment=MAYA_BIOMARKER_CONFIG=/etc/rgu-agent/biomarkers.json
+Environment=MAYA_EXERCISE_SESSION_CONFIG=/etc/rgu-agent/exercise.json
+EnvironmentFile=/etc/rgu-agent.env
+ExecStart=/var/lib/rgu-agent-service/venv/bin/python3 \
+    -W ignore \
+    -m maya.framework.supervisor.run_with_vad \
+    --session-config /etc/rgu-agent/session.json
+Restart=always
+RestartSec=5
+User=rgu-agent-user
+
+[Install]
+WantedBy=multi-user.target

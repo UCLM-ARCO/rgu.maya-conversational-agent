@@ -261,7 +261,7 @@ class FHIRBiomarkerTests(unittest.TestCase):
             (Path(self.folder.name) / "client.json").write_text(json.dumps(credentials))
             with self.assertRaises(ValueError):
                 self.load_config()
-        with patch("maya.framework.integrations.biomarkers.fhir.version", return_value="25.5.14"), self.assertRaisesRegex(ValueError, "26.10.16"):
+        with patch("maya.framework.integrations.biomarkers.fhir.version", return_value="25.5.14"), self.assertRaisesRegex(ValueError, "26.10.29"):
             self.load_config()
 
 
@@ -272,7 +272,7 @@ class InstalledSDKLimitationsTests(unittest.TestCase):
     def setUp(self):
         from importlib.metadata import version
         from libfhir.client import FHIRProxyClient
-        self.assertEqual(version("libfhir"), "26.10.16")
+        self.assertEqual(version("libfhir"), "26.10.29")
         self.client = FHIRProxyClient(url="https://fhir.invalid", token="synthetic-secret", is_secure=True)
 
     def get(self, payloads):

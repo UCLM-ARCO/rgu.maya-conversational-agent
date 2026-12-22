@@ -1,0 +1,5 @@
+initial-upload-closes-no-bugs
+maintainer-script-calls-systemctl
+package-contains-documentation-outside-usr-share-doc
+package-supports-alternative-init-but-no-init.d-script
+systemd-service-file-missing-documentation-key

@@ -1,0 +1,5 @@
+{
+  "url": "https://REPLACE-WITH-FHIR-SERVER-URL",
+  "token": "REPLACE-WITH-FHIR-TOKEN",
+  "is_secure": true
+}

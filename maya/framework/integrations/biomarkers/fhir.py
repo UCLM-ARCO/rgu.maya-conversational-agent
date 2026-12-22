@@ -1,4 +1,4 @@
-"""Read-only adapter for UCLM's documented libfhir 26.10.16 API."""
+"""Read-only adapter for UCLM's documented libfhir 26.10.29 API."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ class FHIRObservationProvider:
     synthetic = False
 
     def __init__(self, config: FHIRConfig, config_dir: Path, accepted_statuses: list[str]):
-        if version("libfhir") != "26.10.16":
-            raise ValueError("This adapter requires UCLM libfhir 26.10.16.")
+        if version("libfhir") != "26.10.29":
+            raise ValueError("This adapter requires UCLM libfhir 26.10.29.")
         self.config, self.accepted_statuses = config, accepted_statuses
         credential_path = config_dir / Path(config.client_config_path).expanduser()
         credentials = json.loads(credential_path.read_text())

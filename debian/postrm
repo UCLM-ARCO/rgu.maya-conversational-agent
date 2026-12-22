@@ -1,0 +1,16 @@
+#!/bin/bash
+# -*- mode: sh; coding: utf-8 -*-
+
+set -e
+
+VENV_DIR="/var/lib/rgu-agent-service/venv"
+
+# remove venv only when package is fully removed (not upgraded)
+if [ "$1" = "remove" ]; then
+    if [ -d "$VENV_DIR" ]; then
+        rm -rf "$VENV_DIR"
+    fi
+fi
+
+#DEBHELPER#
+exit 0

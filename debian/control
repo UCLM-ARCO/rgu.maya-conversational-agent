@@ -1,0 +1,32 @@
+Source: rgu-agent-service
+Section: utils
+Priority: optional
+Maintainer: Oscar Aceña Herrera <oscaracena@gmail.com>
+Build-Depends:
+ debhelper (>= 7.0.50~),
+ debhelper-compat (= 12),
+ python3,
+ dh-python
+Standards-Version: 4.6.0.1
+
+Package: rgu-agent-service
+Architecture: all
+Depends:
+ ${misc:Depends},
+ adduser,
+ python3,
+ python3-venv,
+ postgresql-17,
+ postgresql-17-pgvector,
+ libportaudio2,
+ pwgen,
+ libphyxio-connect,
+ python3-libfhir,
+# these are for building ZeroC Ice inside the venv
+ build-essential,
+ python3-dev,
+ libssl-dev,
+ libbz2-dev,
+Description: RGU Agent Service for Phyxio nodes
+ An AI agent that helps the user to interact with the mirror,
+ with Phyxio and other services.

@@ -1,7 +1,7 @@
 # Mirror deployment: participant identity and live tools
 
 Release `v0.9.1` includes anonymous FHIR identity resolution. The required partner
-packages are libphyxio-connect 26.10.26, libfhir 26.10.16 and compatible ICE 3.7
+packages are libphyxio-connect 26.10.26, libfhir 26.10.29 and compatible ICE 3.7
 dependencies. Existing username mappings are ignored by the default Phyxio
 identity source.
 
@@ -70,7 +70,7 @@ path accordingly. Do not delete the working environment before validation.
 ```bash
 uv sync --locked --inexact --python 3.13
 uv pip install --python .venv/bin/python -r requirements.txt
-uv pip install --python .venv/bin/python /path/to/libfhir-26.10.16-py3-none-any.whl
+uv pip install --python .venv/bin/python /path/to/libfhir-26.10.29-py3-none-any.whl
 uv pip check --python .venv/bin/python
 ```
 

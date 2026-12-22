@@ -67,3 +67,14 @@ client-rgu.json
 # ---- Data / large files (optional section) ----
 # If you DON'T want to version your PDFs (large / licensed), uncomment:
 # maya/data/health_papers/*.pdf
+
+# ---- Debian packaging / Mender artifacts ----
+.pc/
+*.mender
+maya/data/vector-db.dump
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/rgu-agent-service.postrm.debhelper
+debian/rgu-agent-service.substvars
+debian/rgu-agent-service/
