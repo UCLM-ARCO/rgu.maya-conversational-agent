@@ -42,6 +42,7 @@ def _index_chunks(
 ) -> None:
     total_batches = max((len(chunks) + batch_size - 1) // batch_size, 1)
     for batch_number, start in enumerate(range(0, len(chunks), batch_size), start=1):
+        print(f"\r- batch {batch_number}/{total_batches}", end="", flush=True)
         batch = chunks[start : start + batch_size]
         attempt = 0
         while True:
@@ -61,9 +62,12 @@ def _index_chunks(
                 attempt += 1
         if batch_number < total_batches and pause_seconds > 0:
             time.sleep(pause_seconds)
+    print("", flush=True)
 
 
 def main() -> None:
+    start = time.time()
+
     parser = argparse.ArgumentParser(description="Build the persisted MAYA health-RAG index from data/literature/raw.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE)
@@ -73,11 +77,13 @@ def main() -> None:
     args = parser.parse_args()
 
     root = args.root.resolve()
+    print("Loading corpus documents...", flush=True)
     documents = load_corpus_documents(root)
     if not documents:
         raise RuntimeError(f"No readable literature sources found under {root / 'data' / 'literature' / 'raw'}.")
     source_documents = len({str(doc.metadata.get("source_path", "")) for doc in documents if doc.metadata.get("source_path")})
 
+    print(f"Splitting {source_documents} documents into chunks (size: {args.chunk_size})...", flush=True)
     chunks = split_documents(
         documents,
         chunk_size=args.chunk_size,
@@ -90,7 +96,9 @@ def main() -> None:
     if vector_config.backend != "pgvector":
         raise RuntimeError("Set MAYA_DB_URI or MAYA_HEALTH_RAG_BACKEND=pgvector before building the persisted index.")
 
+    print(f"Building embeddings ({vector_config.embedding_model})...", flush=True)
     embeddings = build_embeddings(vector_config)
+    print(f"Building vector store ({len(chunks)} chunks)...", flush=True)
     vector_store = build_vector_store(vector_config, embeddings, pre_delete=True)
     _index_chunks(
         vector_store,
@@ -118,6 +126,10 @@ def main() -> None:
     print(f"Collection: {vector_config.collection_name}")
     print(f"Chunk snapshot: {snapshot}")
     print(f"Build metadata: {meta_path}")
+
+    elapsed = int(time.time() - start)
+    mins, secs = divmod(elapsed, 60)
+    print(f"Elapsed time: {mins:02}:{secs:02}.")
 
 
 if __name__ == "__main__":

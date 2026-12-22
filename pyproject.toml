@@ -28,3 +28,6 @@ dependencies = [
     "typing-extensions>=4.15.0",
     "webrtcvad>=2.0.10",
 ]
+
+[tool.setuptools.packages.find]
+include = ["maya*"]

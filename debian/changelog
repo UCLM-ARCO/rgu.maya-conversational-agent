@@ -1,6 +1,7 @@
 rgu-agent-service (0.9.1-1) unstable; urgency=low
 
-  * Update packaging for MAYA v0.9.1 (Python 3.13, EnvironmentFile, mirror config)
+  * Update packaging for MAYA v0.9.1
+    - Python 3.13, EnvironmentFile, mirror config
   * Update libfhir requirement to 26.10.29
 
  -- Oscar Aceña Herrera <oscaracena@gmail.com>  Tue, 22 Dec 2026 13:00:00 +0100

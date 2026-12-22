@@ -4,6 +4,6 @@
   "embedding_backend": "huggingface",
   "embedding_model": "sentence-transformers/all-mpnet-base-v2",
   "source_documents": 117,
-  "chunks": 11169,
-  "chunk_snapshot": "/Users/Pedram/Documents/MAYA-V2/maya/data/literature/indexes/health_rag_chunks.jsonl"
+  "chunks": 11136,
+  "chunk_snapshot": "/home/oscar/repos/third-party/rgu.maya-conversational-agent/maya/data/literature/indexes/health_rag_chunks.jsonl"
 }

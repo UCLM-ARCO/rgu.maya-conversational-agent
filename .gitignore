@@ -72,6 +72,7 @@ client-rgu.json
 .pc/
 *.mender
 maya/data/vector-db.dump
+maya/data/vector-db.stamp
 debian/.debhelper/
 debian/debhelper-build-stamp
 debian/files

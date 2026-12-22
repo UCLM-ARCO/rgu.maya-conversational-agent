@@ -4,6 +4,9 @@ PYTHON      = python3.13
 
 DOCKER_PSQL = postgres-debian13
 DB_DUMP     = maya/data/vector-db.dump
+DB_STAMP    = maya/data/vector-db.stamp
+DB_INPUTS   = maya/data/literature/indexes/health_rag.build.json \
+              maya/data/literature/indexes/health_rag_chunks.jsonl
 
 PKG_NAME    = $(shell grep "^Package:" debian/control | awk '{print $$2}')
 PKG_VER     = $(shell ian name|rev|cut -d"-" -f2|rev)
@@ -24,6 +27,7 @@ help:
 	@echo "  6. make artifact                # (Optional) Wrap .deb into a Mender artifact"
 	@echo ""
 	@echo "Other targets:"
+	@echo "  setup-venv-gpu                  # Create Python 3.13 venv with CUDA torch (for faster local indexing)"
 	@echo "  load-postgresql-dump            # Restore $(DB_DUMP) into running Docker PostgreSQL"
 	@echo "  run-supervisor                  # Run MAYA locally from venv"
 	@echo "  clean                           # Remove generated artifacts and Python caches"
@@ -37,13 +41,19 @@ install:
 	install -m 600 deployment/mirror/exercise.json $(DESTDIR)/etc/rgu-agent/
 	install -m 600 config/client-rgu.json.example $(DESTDIR)/etc/rgu-agent/client-rgu.json
 
+TORCH_INDEX ?= https://download.pytorch.org/whl/cpu
+CUDA_INDEX  ?= https://download.pytorch.org/whl/cu128
+
 setup-venv:
 	$(PYTHON) -m venv venv
-	source venv/bin/activate; \
-	pip install pip --upgrade; \
-	pip install --index-url https://download.pytorch.org/whl/cpu torch; \
-	pip install .; \
+	source venv/bin/activate && \
+	pip install pip --upgrade && \
+	pip install --index-url $(TORCH_INDEX) torch && \
+	pip install . && \
 	pip install -r requirements.txt
+
+setup-venv-gpu:
+	$(MAKE) setup-venv TORCH_INDEX=$(CUDA_INDEX)
 
 run-postgresql:
 	docker run -it --rm \
@@ -54,13 +64,16 @@ run-postgresql:
 		-e POSTGRES_DB=maya \
 		pgvector/pgvector:pg17
 
+MAYA_DB_URI ?= postgresql://postgres:postgres@localhost:5432/maya?sslmode=disable
+
 vectorize-sources:
-	venv/bin/python3 -m maya.cli.build_index
+	MAYA_DB_URI="$(MAYA_DB_URI)" venv/bin/python3 -m maya.cli.build_index
 
 create-postgresql-dump:
 	@docker exec $(DOCKER_PSQL) \
 		pg_dump -U postgres -F c maya > $(DB_DUMP).tmp \
 		&& mv $(DB_DUMP).tmp $(DB_DUMP) \
+		&& sha256sum $(DB_INPUTS) > $(DB_STAMP) \
 		|| (rm -f $(DB_DUMP).tmp; exit 1)
 
 load-postgresql-dump:
@@ -74,6 +87,11 @@ run-supervisor:
 
 package:
 	@test -s $(DB_DUMP) || (echo "ERROR: $(DB_DUMP) is missing or empty. Run 'make run-postgresql', 'make vectorize-sources' and 'make create-postgresql-dump' first." >&2; exit 1)
+	@if [ -f $(DB_STAMP) ]; then \
+		sha256sum -c --status $(DB_STAMP) || echo "WARNING: literature index changed since $(DB_DUMP) was created. Consider rebuilding it." >&2; \
+	else \
+		echo "WARNING: $(DB_STAMP) not found; cannot verify whether $(DB_DUMP) matches current literature index." >&2; \
+	fi
 	ian build -cf
 
 artifact: DEB ?= ../$(PKG_NAME)_*.deb
@@ -87,7 +105,7 @@ artifact:
 		-T apt -f $(DEB)
 	mender-artifact read $(ARTIFACT)
 
-.PHONY: all help clean package artifact install setup-venv run-postgresql vectorize-sources create-postgresql-dump load-postgresql-dump run-supervisor
+.PHONY: all help clean package artifact install setup-venv setup-venv-gpu run-postgresql vectorize-sources create-postgresql-dump load-postgresql-dump run-supervisor
 clean:
 	$(RM) -f *.mender
 	find -name '*.pyc' -print -delete

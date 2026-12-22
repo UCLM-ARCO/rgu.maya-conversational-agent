@@ -70,15 +70,21 @@ sed -i "s|^\(MAYA_DB_URI=\"postgresql://[^:]*:\)[^@]*\(@.*\)$|\1${new_db_pass}\2
 chown "${USERNAME}:root" "${CONFIG_FILE}"
 chmod 640 "${CONFIG_FILE}"
 if [ -d "${CONFIG_DIR}" ]; then
-    chown -R "${USERNAME}:root" "${CONFIG_DIR}"
+    chown "${USERNAME}:root" "${CONFIG_DIR}"
     chmod 700 "${CONFIG_DIR}"
-    find "${CONFIG_DIR}" -type f -exec chmod 600 {} +
+    for cfg in session.json biomarkers.json exercise.json client-rgu.json; do
+        if [ -f "${CONFIG_DIR}/${cfg}" ] && [ ! -L "${CONFIG_DIR}/${cfg}" ]; then
+            chown "${USERNAME}:root" "${CONFIG_DIR}/${cfg}"
+            chmod 600 "${CONFIG_DIR}/${cfg}"
+        fi
+    done
 fi
 chown "${USERNAME}:root" "${SRV_HOME}"
 
 echo -e "\n\nInstallation finished. Please, remember to update:"
-echo -e "  - ${GR}${CONFIG_FILE}${RT} (API tokens, DB URI, and runtime settings)"
-echo -e "  - ${GR}${CONFIG_DIR}/${RT} (session.json, biomarkers.json, exercise.json, and client-rgu.json)\n\n"
+echo -e "  - ${GR}${CONFIG_FILE}${RT} (API keys and endpoints)"
+echo -e "  - ${GR}${CONFIG_DIR}/client-rgu.json${RT} (FHIR URL and token)"
+echo -e "  - ${GR}${CONFIG_DIR}/session.json${RT} (participant ID)\n\n"
 
 #DEBHELPER#
 
