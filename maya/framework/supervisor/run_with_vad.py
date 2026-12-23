@@ -83,7 +83,9 @@ def init_phyxio_io(session: SessionConfig):
     except ValueError:
         raise
     except Exception as phyxio_err:
-        print(f"[phyxio] disabled: {type(phyxio_err).__name__}")
+        detail = str(phyxio_err).strip()
+        suffix = f": {detail}" if detail else ""
+        print(f"[phyxio] disabled: {type(phyxio_err).__name__}{suffix}")
         return None
 
 
@@ -474,6 +476,11 @@ def main(session: SessionConfig | None = None) -> None:
     app = build_supervisor()
 
     phyxio_io = init_phyxio_io(session)
+    if phyxio_io is None and os.getenv("INVOCATION_ID"):
+        raise RuntimeError(
+            "Phyxio connector is unavailable while running as a systemd service; "
+            "cannot fall back to interactive terminal mode."
+        )
     if phyxio_io is not None:
         atexit.register(phyxio_io.stop)
     asr_client, asr_model = (None, None) if phyxio_io is not None else init_asr()

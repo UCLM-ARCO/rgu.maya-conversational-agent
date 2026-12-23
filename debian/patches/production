@@ -1,0 +1,14 @@
+Index: rgu.maya-conversational-agent/.env.example
+===================================================================
+--- rgu.maya-conversational-agent.orig/.env.example
++++ rgu.maya-conversational-agent/.env.example
+@@ -1,7 +1,7 @@
+ OPENAI_API_KEY="PUT_YOUR_OPENAI_API_KEY"
+ LANGCHAIN_API_KEY="PUT_YOUR_LANGCHAIN_API_KEY"
+-LANGSMITH_TRACING="true"
+-LANGCHAIN_TRACING_V2="true"
++LANGSMITH_TRACING="false"
++LANGCHAIN_TRACING_V2="false"
+ LANGCHAIN_PROJECT="sample"
+ 
+ AZURE_OPENAI_API_KEY="PUT_YOUR_AZURE_OPENAI_API_KEY"

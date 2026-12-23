@@ -6,6 +6,7 @@ Build-Depends:
  debhelper (>= 7.0.50~),
  debhelper-compat (= 12),
  python3,
+ quilt,
  dh-python
 Standards-Version: 4.7.2
 
@@ -20,8 +21,8 @@ Depends:
  postgresql-17-pgvector,
  libportaudio2,
  pwgen,
- libphyxio-connect,
- python3-libfhir,
+ libphyxio-connect (>= 26.10.26),
+ python3-libfhir (>= 26.10.29),
 # these are for building ZeroC Ice inside the venv
  build-essential,
  python3-dev,
